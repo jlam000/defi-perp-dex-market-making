@@ -267,18 +267,48 @@ def calc_book_metrics(bids: list[tuple[float, float]], asks: list[tuple[float, f
 
     d5 = depth_usd(bids, 5.0, "bid") + depth_usd(asks, 5.0, "ask")
     d25 = depth_usd(bids, 25.0, "bid") + depth_usd(asks, 25.0, "ask")
-    s50_b, s50_a = sweep_slippage_bps(bids, "bid", 50_000), sweep_slippage_bps(asks, "ask", 50_000)
-    s100_b, s100_a = sweep_slippage_bps(bids, "bid", 100_000), sweep_slippage_bps(asks, "ask", 100_000)
-    sl_50k = 0.5 * (s50_b + s50_a) if (s50_b is not None and s50_a is not None) else None
-    sl_100k = 0.5 * (s100_b + s100_a) if (s100_b is not None and s100_a is not None) else None
-    return {
+    out = {
         "mid_px": mid,
         "spread_bps": round(spread_bps, 3),
         "depth_5bps_usd": round(d5, 0),
         "depth_25bps_usd": round(d25, 0),
-        "slippage_50k_bps": round(sl_50k, 3) if sl_50k is not None else None,
-        "slippage_100k_bps": round(sl_100k, 3) if sl_100k is not None else None,
     }
+    for sz_k in [10, 50, 100, 250, 500]:
+        sb = sweep_slippage_bps(bids, "bid", sz_k * 1000.0)
+        sa = sweep_slippage_bps(asks, "ask", sz_k * 1000.0)
+        out[f"slippage_{sz_k}k_bps"] = round(0.5 * (sb + sa), 3) if (sb is not None and sa is not None) else None
+    return out
+
+
+def fetch_binance_daily_funding() -> None:
+    """Fetch 8h Binance perp funding (2024-02 .. 2026-12) for SOL, ETH, BTC to compute realistic hedge carry."""
+    rows = []
+    start_ms = int(pd.Timestamp("2024-02-01", tz="UTC").timestamp() * 1000)
+    for sym in ["BTCUSDT", "ETHUSDT", "SOLUSDT"]:
+        cur = start_ms
+        while cur < NOW_MS:
+            r = SESS.get("https://fapi.binance.com/fapi/v1/fundingRate", params={
+                "symbol": sym, "startTime": cur, "endTime": NOW_MS, "limit": 1000
+            }, timeout=20)
+            r.raise_for_status()
+            arr = r.json()
+            if not arr:
+                break
+            for x in arr:
+                rows.append({
+                    "symbol": sym,
+                    "ts_ms": int(x["fundingTime"]),
+                    "date": pd.to_datetime(int(x["fundingTime"]), unit="ms", utc=True).strftime("%Y-%m-%d"),
+                    "funding_8h": float(x["fundingRate"]),
+                })
+            if len(arr) < 1000:
+                break
+            cur = int(arr[-1]["fundingTime"]) + 1
+            time.sleep(0.05)
+    df = pd.DataFrame(rows).drop_duplicates(["symbol", "ts_ms"])
+    daily = df.groupby(["symbol", "date"], as_index=False)["funding_8h"].sum().rename(columns={"funding_8h": "funding_daily"})
+    daily.to_csv(RAW_DIR / "binance_daily_funding.csv", index=False)
+    print(f"[OK] binance_daily_funding.csv: {len(daily)} rows ({daily['date'].min()} -> {daily['date'].max()})")
 
 
 def fetch_l2_microstructure() -> None:
@@ -304,8 +334,10 @@ def fetch_l2_microstructure() -> None:
                 if m:
                     if m_w:
                         m["depth_25bps_usd"] = max(m["depth_25bps_usd"], m_w["depth_25bps_usd"])
-                        if m["slippage_100k_bps"] is None and m_w["slippage_100k_bps"] is not None:
-                            m["slippage_100k_bps"] = m_w["slippage_100k_bps"]
+                        for sz_k in [10, 50, 100, 250, 500]:
+                            k = f"slippage_{sz_k}k_bps"
+                            if m.get(k) is None and m_w.get(k) is not None:
+                                m[k] = m_w[k]
                     m.update({"round": rnd, "captured_utc": snap_utc, "venue": "Hyperliquid", "coin": coin,
                               "hl_oi_usd": hl_meta.get(coin, {}).get("oi_usd"), "hl_day_vol_usd": hl_meta.get(coin, {}).get("day_vol_usd")})
                     rows.append(m)
@@ -373,6 +405,7 @@ def main() -> None:
     fetch_jlp_daily()
     fetch_hlp_data()
     fetch_binance_daily_spots()
+    fetch_binance_daily_funding()
     fetch_hourly_perp_panels()
     fetch_l2_microstructure()
 

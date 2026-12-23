@@ -6,5 +6,15 @@ Model 1: Weekly JLP Index Replication,r_btc,0.1753,0.0752,2.33,0.0197,151,0.7681
 Model 2: Weekly Hedged JLP (%) ~ Fee Yield + Jump Var,const,0.244,0.2436,1.0,0.3166,151,0.0165
 Model 2: Weekly Hedged JLP (%) ~ Fee Yield + Jump Var,fee_yield_w_pct,-0.4334,0.5005,-0.87,0.3865,151,0.0165
 Model 2: Weekly Hedged JLP (%) ~ Fee Yield + Jump Var,sol_rvar_w_pct,0.242,0.1955,1.24,0.2157,151,0.0165
+Model 2B: JLP Net Leakage (%) ~ LVR + Down-Var + Jump + 2026,const,0.2988,0.4039,0.74,0.4594,151,0.0578
+Model 2B: JLP Net Leakage (%) ~ LVR + Down-Var + Jump + 2026,lvr_var_proxy_w_pct,2.6353,2.0739,1.27,0.2038,151,0.0578
+Model 2B: JLP Net Leakage (%) ~ LVR + Down-Var + Jump + 2026,sol_down_rvar_w_pct,-0.3565,0.6109,-0.58,0.5595,151,0.0578
+Model 2B: JLP Net Leakage (%) ~ LVR + Down-Var + Jump + 2026,abs_sol_jump_pct,-0.0877,0.054,-1.62,0.1044,151,0.0578
+Model 2B: JLP Net Leakage (%) ~ LVR + Down-Var + Jump + 2026,is_2026,-0.1497,0.3721,-0.4,0.6876,151,0.0578
 Model 3: Daily JLP Fee APY (%) ~ |SOL Daily Ret (%)|,const,15.4202,1.5529,9.93,0.0,1057,0.1411
 Model 3: Daily JLP Fee APY (%) ~ |SOL Daily Ret (%)|,sol_abs_pct,3.2914,0.3634,9.06,0.0,1057,0.1411
+Model 4: Bi-Weekly HLP Return (%) ~ Spot Betas + BTC RVar,const,0.4187,0.2095,2.0,0.0456,79,0.0729
+Model 4: Bi-Weekly HLP Return (%) ~ Spot Betas + BTC RVar,r_btc_pct,-0.0024,0.0238,-0.1,0.9206,79,0.0729
+Model 4: Bi-Weekly HLP Return (%) ~ Spot Betas + BTC RVar,r_eth_pct,-0.0197,0.0168,-1.17,0.2423,79,0.0729
+Model 4: Bi-Weekly HLP Return (%) ~ Spot Betas + BTC RVar,r_sol_pct,0.0168,0.0192,0.87,0.3828,79,0.0729
+Model 4: Bi-Weekly HLP Return (%) ~ Spot Betas + BTC RVar,rvar_btc_pct,0.3732,0.2762,1.35,0.1766,79,0.0729

@@ -46,10 +46,12 @@ def main() -> None:
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10.5, 6.8), sharex=True, gridspec_kw={"height_ratios": [1.3, 1.0]})
     c_unhedged = 100.0 * (1.0 + w["r_jlp"]).cumprod()
     c_hedged = 100.0 * (1.0 + w["r_jlp_hedged"]).cumprod()
+    c_hedged_net = 100.0 * (1.0 + w["r_jlp_hedged_net"]).cumprod()
     c_basket = 100.0 * (1.0 + w["r_basket"]).cumprod()
     ax1.plot(w["dt"], c_unhedged, color="#0f766e", linewidth=2.1, label="Jupiter JLP Unhedged NAV ($100 Start)")
-    ax1.plot(w["dt"], c_hedged, color="#2563eb", linewidth=2.0, label="Delta-Hedged JLP Alpha (Less Spot Basket Beta = 0.52)")
-    ax1.plot(w["dt"], c_basket, color="#dc2626", linewidth=1.3, linestyle="--", alpha=0.8, label="Replicated Spot Index Basket (SOL/ETH/BTC)")
+    ax1.plot(w["dt"], c_hedged, color="#2563eb", linewidth=1.8, linestyle="--", alpha=0.85, label="JLP Spot-Hedged (Zero Carry Friction)")
+    ax1.plot(w["dt"], c_hedged_net, color="#7c3aed", linewidth=2.1, label="JLP Funding-Adjusted Net Realizable Hedge (+6.7% Carry 2024 -> +0.04% 2026)")
+    ax1.plot(w["dt"], c_basket, color="#dc2626", linewidth=1.3, linestyle=":", alpha=0.8, label="Replicated Spot Index Basket (SOL/ETH/BTC)")
     ax1.set_ylabel("Cumulative Growth ($100 Start)")
     ax1.set_title("A. Jupiter JLP Unhedged vs. Spot-Hedged Weekly Performance (Feb 2024–Dec 2026)", loc="left")
     ax1.legend(loc="upper left", fontsize=8.3, frameon=True, facecolor="white")
@@ -62,7 +64,7 @@ def main() -> None:
     ax2_r.plot(d["dt"], d["jlp_tvl_usd"] / 1e9, color="#d97706", linewidth=1.4, linestyle=":", label="JLP Pool TVL ($B, Right)")
     ax2.set_ylabel("Annualized Fee Yield (%)")
     ax2_r.set_ylabel("Pool TVL ($ Billions)", color="#b45309")
-    ax2.set_title("B. Fee Yield Compression & Liquidity Scaling (41.4% in 2024 → 12.2% in 2026)", loc="left")
+    ax2.set_title("B. Fee Yield Compression & Liquidity Scaling (45.7% in 2024 -> 13.3% in 2026)", loc="left")
     h1_l, l1_l = ax2.get_legend_handles_labels()
     h2_l, l2_l = ax2_r.get_legend_handles_labels()
     ax2.legend(h1_l + h2_l, l1_l + l2_l, loc="upper right", fontsize=8.2, frameon=True, facecolor="white")
@@ -155,18 +157,59 @@ def main() -> None:
     ax1.set_xticks(x)
     ax1.set_xticklabels(coins_order, fontsize=8.5)
     ax1.set_ylabel("Bid-Ask Spread (bps)")
-    ax1.set_title("A. Inside Touch Spread (HL 0.33 vs. 1.13–1.16 bps CEX)", loc="left")
+    ax1.set_title("A. Inside Touch Spread (HL 0.33 vs. 1.09 bps CEX)", loc="left")
     ax1.legend(loc="upper left", fontsize=8.0, frameon=True, facecolor="white")
 
     ax2.set_xticks(x)
     ax2.set_xticklabels(coins_order, fontsize=8.5)
     ax2.set_ylabel("$100k Sweep VWAP Slippage (bps)")
-    ax2.set_title("B. $100k Execution Slippage (BNB 2.78 vs. HL 3.38 bps)", loc="left")
+    ax2.set_title("B. $100k Execution Slippage (BNB 2.82 vs. HL 3.33 bps)", loc="left")
     ax2.legend(loc="upper left", fontsize=8.0, frameon=True, facecolor="white")
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig4_l2_microstructure_4venues.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
-    print("Generated 4 Paper #12 figures cleanly.")
+
+    # ------------------------------------------------------------------
+    # FIGURE 5: CLOB HLP vs Oracle JLP in Crisis Regimes & 4-Venue Size-Slippage Frontier
+    # ------------------------------------------------------------------
+    t2b = pd.read_csv(TAB_DIR / "table2b_hlp_vs_jlp_stress_comparison.csv")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.7))
+
+    sub_r = t2b.iloc[:2].copy()
+    x_r = np.arange(len(sub_r))
+    wb = 0.32
+    b1 = ax1.bar(x_r - wb/2, sub_r["hlp_ann_pct"], width=wb, color="#2563eb", edgecolor="black", linewidth=0.4, label="Hyperliquid HLP Vault (CLOB)")
+    b2 = ax1.bar(x_r + wb/2, sub_r["jlp_hedged_ann_pct"], width=wb, color="#0f766e", edgecolor="black", linewidth=0.4, label="Jupiter JLP Spot-Hedged (Oracle Pool)")
+    for i, row in sub_r.iterrows():
+        ax1.text(i - wb/2, row["hlp_ann_pct"] + 0.9, f"{row['hlp_ann_pct']:.1f}%\n({row['hlp_win_rate_pct']:.0f}% win)", ha="center", fontsize=8.2, fontweight="bold", color="#1d4ed8")
+        ax1.text(i + wb/2, row["jlp_hedged_ann_pct"] + 0.9, f"{row['jlp_hedged_ann_pct']:.1f}%\n({row['jlp_hedged_win_rate_pct']:.0f}% win)", ha="center", fontsize=8.2, fontweight="bold", color="#0f766e")
+    ax1.set_xticks(x_r)
+    ax1.set_xticklabels(["Calm Windows\n(<85th pct |BTC|, n=67)", "Stress / Crash Windows\n(Top 15% |BTC| Move, n=12)"], fontsize=8.7)
+    ax1.set_ylabel("Annualized Mean Return (%)")
+    ax1.set_ylim(0, 46)
+    ax1.set_title("A. CLOB HLP Earns Counter-Cyclical Crisis Alpha (2024–2026)", loc="left")
+    ax1.legend(loc="upper left", fontsize=8.2, frameon=True, facecolor="white")
+
+    sizes = ["10k", "50k", "100k", "250k", "500k"]
+    x_s = np.arange(len(sizes))
+    for vn, clr, mk, lw in [("Hyperliquid", "#0f766e", "o", 2.3), ("Binance", "#d97706", "s", 2.1), ("Bybit", "#2563eb", "^", 1.7), ("OKX", "#64748b", "D", 1.7)]:
+        vrow = t4[t4["venue"] == vn]
+        vals = [vrow[f"slip_{s}_bps"].mean() for s in sizes]
+        ax2.plot(x_s, vals, marker=mk, ms=5.5, color=clr, lw=lw, label=f"{vn} ($500k: {vals[-1]:.2f} bps)")
+    ax2.annotate("Hyperliquid Undercuts All CEXs\nat $500k (8.31 vs 8.73–11.90 bps)", xy=(4, 8.31), xytext=(1.35, 9.8),
+                 arrowprops=dict(arrowstyle="->", color="#0f766e", lw=1.2), fontsize=8.1, fontweight="bold", color="#0f766e")
+    ax2.set_xticks(x_s)
+    ax2.set_xticklabels(["$10k", "$50k", "$100k", "$250k", "$500k"], fontsize=8.8)
+    ax2.set_xlabel("Institutional Market-Sweep Order Ticket Size (USD)")
+    ax2.set_ylabel("Mean Round-Half VWAP Slippage (bps)")
+    ax2.set_ylim(0, 13.5)
+    ax2.set_title("B. 4-Venue Size-Slippage Frontier Across All 8 Perps", loc="left")
+    ax2.legend(loc="upper left", fontsize=8.0, frameon=True, facecolor="white")
+
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig5_hlp_crisis_alpha_and_l2_impact.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print("Generated 5 Paper #12 figures cleanly.")
 
 
 if __name__ == "__main__":

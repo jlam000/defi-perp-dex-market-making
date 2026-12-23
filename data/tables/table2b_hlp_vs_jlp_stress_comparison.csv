@@ -1,0 +1,4 @@
+regime,n_periods,mean_abs_btc_pct,hlp_mean_2wk_pct,hlp_ann_pct,hlp_win_rate_pct,jlp_hedged_mean_2wk_pct,jlp_hedged_ann_pct,jlp_hedged_win_rate_pct
+Calm Bi-Weekly Regimes (<85th pctile |BTC|),67,4.82,0.618,16.08,92.5,0.625,16.25,55.2
+Stress / Crash Regimes (Top 15% |BTC| Moves),12,17.24,1.405,36.52,100.0,0.675,17.56,41.7
+All Overlapping Bi-Weekly Windows (2024-2026),79,6.71,0.738,19.18,93.7,0.633,16.45,53.2

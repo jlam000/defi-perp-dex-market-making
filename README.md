@@ -1,18 +1,22 @@
-# Decentralized Perpetual Market-Making: Oracle Pools (`Jupiter JLP`), CLOB Vaults (`Hyperliquid HLP`), and 4-Venue Orderbook Execution
+# Decentralized Perpetual Market-Making: Oracle Pools (`Jupiter JLP`), CLOB Vaults (`Hyperliquid HLP`), and Cross-Venue Orderbook Execution
 
-**Paper #12** · By **Dr. Tsz Leung Lam** (*Independent Researcher, Hong Kong*)  
-Full working paper: [`paper/PAPER.md`](paper/PAPER.md) · Typeset PDF: [`paper/PAPER.pdf`](paper/PAPER.pdf) · arXiv source: [`paper/arxiv/arxiv_submission.tar.gz`](paper/arxiv/arxiv_submission.tar.gz)
+[![CI Tests](https://github.com/jlam000/defi-perp-dex-market-making/actions/workflows/ci.yml/badge.svg)](https://github.com/jlam000/defi-perp-dex-market-making/actions/workflows/ci.yml)
 
-## Key Empirical Findings
-- **`Jupiter JLP` Factor Decomposition (`151` Weeks, Feb 2024–Dec 2026):** `JLP` carries `0.522` composite spot crypto beta (`0.196 SOL + 0.151 ETH + 0.175 BTC`, all $p \le 0.020$, $R^2 = 0.7681$). Daily gross fee APY surges `+3.29 pp` per `1%` `|ΔSOL|` ($t = +9.06$, $p < 0.0001$), yet unhedged LPs endured `-34.23%` MaxDD in 2026.
-- **TVL Dilution & Hedged Fee Leakage:** As `JLP` TVL surged (`$635M -> $1,696M`), gross fee yield compressed (`45.68% -> 13.25%`), and spot-hedged `JLP` alpha dropped from `+33.55%` (`2024`) to `+1.74%` (`2026` — losing `87%` of fees to trader PnL and rebalancing). Meanwhile, `Hyperliquid HLP` accumulated **`+$141.89M` net PnL** (`8.31%` trailing APR) without spot beta.
-- **120-Day 1h Cross-Venue Integration (`17,274` Bars):** `Hyperliquid` co-moves with `Binance` at `r = 0.9983–0.9996`, with temporary basis shocks mean-reverting at $t = -9.1$ to $-20.4$ (`1.07–2.51` hour half-lives) alongside `+0.34%..+4.64%` p.a. funding spreads.
-- **4-Venue L2 Microstructure (`80` Book Snapshots):** `Hyperliquid` achieves `0.33 bps` mean touch spread across `8` perps (vs. `1.13–1.16 bps` on `Binance`, `Bybit`, `OKX`), while `Binance` holds tightest `$100k` sweep slippage (`2.78 bps` vs. `3.38 bps` `HL`, `3.83 bps` `OKX`, `3.87 bps` `Bybit`).
+**Dr. Tsz Leung Lam** · Independent Researcher, Hong Kong · JEL Classification: `G12, G13, G14, G23`
 
-## Reproducibility
+* **Working Paper:** [`paper/PAPER.md`](paper/PAPER.md) | [`paper/PAPER.pdf`](paper/PAPER.pdf) | [`arXiv Source (.tar.gz)`](paper/arxiv/arxiv_submission.tar.gz)
+
+## Core Empirical Results
+
+1. **Oracle Pool Beta (`0.52`) & Realizable Funding-Adjusted Deterioration:** `Jupiter JLP` loads `0.196 SOL + 0.151 ETH + 0.175 BTC` (*R*² = `0.768`), with fee APY surging `+3.29 pp` per `1%` daily `|ΔSOL|` (*t* = `+9.06`). Incorporating actual short-perp hedge carry (`+6.69%` `2024` -> `+0.92%` `2026`) minus `5 bps/wk` rebalancing friction, net realizable hedged `JLP` fell from **+39.21%** (`1.52` Sharpe, `2024`) to **+0.04% (`0.06` Sharpe, `2026`)**—as shrinking fees (`45.7% -> 13.3%`), rebalancing drag, and trader PnL leakage (`t = -1.62` on `|SOL jump|`) erased `100%` of carry.
+2. **`Hyperliquid HLP` Neutrality & Counter-Cyclical Crisis Alpha:** Across `79` bi-weekly periods (`2024–2026`; `+$141.89M` cumulative PnL), `HLP` exhibits zero spot betas (*p* > `0.24`), `+0.419%` bi-weekly alpha (*t* = `+2.00`), and **+36.52% annualized returns (`100.0%` win rate, 12/12)** during Top-15% BTC crash-volatility windows vs. `41.7%` win rate for hedged `JLP`.
+3. **1h VECM Hasbrouck IS & Funding Arbitrage Frontier (`17,244` 1h bars, `2,160` 8h funding resets):** `Hyperliquid` and `Binance` co-move at *r* = `0.9983–0.9996` with `49.7%–50.1%` symmetric Hasbrouck Information Shares and `1.08–2.52h` basis half-lives (*t* = `-9.0` to `-20.3`). Fast 24h funding switching loses `-16.6%` to `-29.1%` net APR after `12 bps` turnover, whereas static 120-day carry earns `+0.60%` to `+2.81%` net (`ETH`).
+4. **Live Four-Venue L2 Size-Slippage Crossover (`$10k -> $500k`):** Across `80` balanced snapshots (`8` perps), `Binance` holds lower slippage at `$10k–$100k` (`2.82 vs. 3.33 bps`), whereas `Hyperliquid` posts tighter touch spreads (`0.33 vs. 1.09 bps`), `1.73x` deeper `±5 bps` depth (`$1,980.6k` vs. `$1,145.5k`), and **undercuts all three CEXs at `$500k` sweep execution (`8.31 vs. 8.73–11.90 bps`)**.
+
+## Quickstart
+
 ```bash
 pip install -r requirements.txt
-python scripts/01_fetch_all_data.py
 python run_all.py
 pytest -v
 ```
