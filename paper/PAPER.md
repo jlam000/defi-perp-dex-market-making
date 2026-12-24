@@ -126,6 +126,22 @@ Measuring the complete size-impact curve exposes a sharp microstructural crossov
 
 ---
 
+### 3.4 The October 10, 2025 Systemic Liquidation Cascade: Flight-to-Quality into `HLP` vs. `JLP` Drawdown
+
+To isolate the structural divergence between active CLOB liquidation capture and passive oracle-pool inventory during an extreme systemic tail event, Table 5 and Figure 6 examine the **October 10, 2025 liquidation cascade** (`BTC -7.31%`, `ETH -12.33%`, `SOL -14.71%` close-to-close, synchronous with the Binance `USDEUSDT` `-3,500 bps` and `BNSOL/SOL` `-8,804 bps` cross-margin flash crashes documented in companion Papers #16 and #17).
+
+| Venue / Vault (`Oct 9 – Oct 16, 2025` Event Window) | Realized Return (%) | Oct 10 Fees (`$M`) | Fee Multiple vs. Sep Avg | TVL Pre Oct 9 (`$M`) | TVL Oct 16 (`$M`) | 7d TVL Flow (`$M` / `%`) | Event Mechanics |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **`Hyperliquid HLP` (Active CLOB Vault)** | **+9.70%** (`14d`) | **10.00** | 2.84× | 385.8 | **560.6** | **+$174.8M (+45.3%)** | **`+$41.44M` PnL (`29.2%` of all-time HLP PnL)** |
+| **`Jupiter JLP` (Passive Oracle Pool)** | **-8.27%** (`1d`) | **9.94** | **7.37×** | 2,048.4 | 1,774.0 | **-$274.4M (-13.4%)** | `132.8%` single-day fee APR overwhelmed by inventory beta |
+| `Drift Protocol` (Solana Perp DEX) | -14.71% (`SOL`) | — | — | 1,504.4 | 1,326.7 | -$177.7M (-11.8%) | Cross-margin collateral contraction |
+
+The event study exposes the ultimate institutional asymmetry of on-chain market-making: even though `Jupiter JLP` generated a `7.37×` single-day fee explosion (`$9.94M`, `132.8%` annualized fee APR), unhedged inventory beta inflicted an `-8.27%` crash-day NAV drop and `-$274.4M` (`-13.4%`) TVL contraction. Over the exact same crash window, **`Hyperliquid HLP` captured `+$41.44M` in liquidation-backstop profits (`+9.70%` 14-day return, representing `29.2%` of all-time HLP PnL)**, sparking a massive **`+$174.8M` (`+45.3%`) flight-to-quality capital surge** into the CLOB vault within six days.
+
+![October 10 Systemic Liquidation Cascade: Flight-to-Quality into HLP vs JLP](../figures/fig6_oct10_cascade_hlp_vs_jlp.png)
+
+---
+
 ## 4. Conclusion
 
 DeFi perpetual market-making has bifurcated sharply on risk-adjusted economics. Passive oracle pools (`Jupiter JLP`) wrap `0.52` crypto beta behind cyclical trading fees (`45.7% -> 13.3%`) whose delta-hedged net return, once adjusted for real short-perp carry and rebalancing costs, fell from `+39.21%` (`2024`) to **`+0.04%` (`0.06` Sharpe) in `2026`**. By contrast, active on-chain CLOB market-making (`Hyperliquid HLP`, `+$141.89M` net PnL) carries zero spot betas ($p > 0.24$), surged to **`+36.52%` annualized with `100%` positive periods during Top-15% stress crashes**, shares 1-hour price discovery ~50/50 with `Binance`, and now surpasses all major CEX orderbooks both at inside touch (`0.33 bps`) and `$500k` sweep execution (`8.31 bps`).
@@ -138,3 +154,5 @@ DeFi perpetual market-making has bifurcated sharply on risk-adjusted economics. 
 - Hasbrouck, J. (1995). One security, many markets: Determining the contributions to price discovery. *Journal of Finance*, 50(4), 1175–1199.
 - Lam, T. L. (2026a). Funding-rate dispersion and basis dynamics across centralised and on-chain perpetual futures: Evidence from Solana. *Working Paper*.
 - Lam, T. L. (2026b). Who captures the on-chain rent? Fat protocols vs. thin apps across \$3.4 trillion in Solana execution-stack flows. *Working Paper*.
+- Lam, T. L. (2026c). The synthetic dollar peg: Perpetual funding carry, collateral-loop unwinds, and flash de-peg contagion in `Ethena USDe/sUSDe`. *Working Paper* (`synthetic-dollar-basis`).
+- Lam, T. L. (2026d). Multi-LST market microstructure on Solana: Captive distribution premia, cross-DEX Law of One Price, and flash de-peg arbitrage. *Working Paper* (`solana-multi-lst-microstructure`).

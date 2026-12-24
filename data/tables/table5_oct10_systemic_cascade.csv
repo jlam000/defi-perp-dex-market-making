@@ -1,0 +1,5 @@
+venue_vault,crash_day_ret_pct,oct10_fee_usd_m,fee_spike_multiple,tvl_pre_oct9_m,tvl_oct16_m,tvl_change_m,tvl_change_pct,notes
+Hyperliquid HLP (Active CLOB Vault),9.7,10.0,2.84,385.8,560.6,174.8,45.3,+$41.44M 14d PnL (29.2% of all-time HLP PnL)
+Jupiter JLP (Passive Oracle Pool),-8.27,9.94,7.37,2048.4,1774.0,-274.4,-13.4,132.8% single-day fee APR yet -8.27% NAV drop (SOL -14.7%)
+Drift Protocol (Solana Perp DEX),-14.71,,,1504.4,1326.7,-177.7,-11.81,Cross-margin collateral contraction during Oct 10-12 shock
+Underlying Spot Shock (BTC / ETH / SOL),-7.31,-12.33,-14.71,,,,,"Oct 10 close-to-close: BTC -7.31%, ETH -12.33%, SOL -14.71%"

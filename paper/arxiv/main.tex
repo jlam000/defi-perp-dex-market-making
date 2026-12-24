@@ -207,6 +207,32 @@ Measuring the complete size-impact curve exposes a sharp microstructural crossov
 \caption{CLOB HLP Crisis Alpha vs Oracle Pool and 4-Venue Size-Slippage Frontier}
 \end{figure}
 
+\subsection{The October 10, 2025 Systemic Liquidation Cascade: Flight-to-Quality into \texttt{HLP} vs.\ \texttt{JLP}}
+
+Table 5 and Figure 6 isolate the structural divergence during the October 10, 2025 systemic liquidation cascade (\texttt{BTC -7.31\%}, \texttt{ETH -12.33\%}, \texttt{SOL -14.71\%}). Despite a \texttt{7.37x} single-day fee explosion on \texttt{Jupiter JLP} (\$9.94M, \texttt{132.8\%} fee APR), passive inventory beta inflicted an \texttt{-8.27\%} NAV drop and \texttt{-\$274.4M} (\texttt{-13.4\%}) TVL contraction (\texttt{Drift} \texttt{-\$177.7M}, \texttt{-11.8\%}). Over the exact same window, \textbf{\texttt{Hyperliquid HLP} captured \texttt{+\$41.44M} in liquidation profits (\texttt{+9.70\%} 14-day return, \texttt{29.2\%} of all-time HLP PnL)}, attracting a \textbf{\texttt{+\$174.8M} (\texttt{+45.3\%}) flight-to-quality TVL inflow} by October 16.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Venue / Vault (\texttt{Oct 9--16, 2025} Event) & Ret (\%) & Oct 10 Fees (\$M) & Fee Mult.\ & TVL Oct 9 (\$M) & TVL Oct 16 (\$M) & 7d Flow (\$M / \%) & Event Mechanics \\
+\midrule
+\textbf{\texttt{Hyperliquid HLP} (Active CLOB)} & \textbf{+9.70\%} (14d) & \textbf{10.00} & 2.84$\times$ & 385.8 & \textbf{560.6} & \textbf{+\$174.8M (+45.3\%)} & \textbf{+\$41.44M PnL (29.2\% all-time)} \\
+\textbf{\texttt{Jupiter JLP} (Passive Oracle)} & \textbf{-8.27\%} (1d) & \textbf{9.94} & \textbf{7.37$\times$} & 2,048.4 & 1,774.0 & \textbf{-\$274.4M (-13.4\%)} & 132.8\% fee APR offset by beta \\
+\texttt{Drift Protocol} (Solana Perp) & -14.71\% (SOL) & --- & --- & 1,504.4 & 1,326.7 & -\$177.7M (-11.8\%) & Margin collateral contraction \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig6_oct10_cascade_hlp_vs_jlp.png}
+\caption{October 10, 2025 Systemic Liquidation Cascade: Flight-to-Quality into \texttt{HLP} vs.\ \texttt{JLP} Drawdown}
+\end{figure}
+
 \section{Conclusion}
 
 DeFi perpetual market-making has bifurcated sharply on risk-adjusted economics. Passive oracle pools (\texttt{Jupiter JLP}) wrap \texttt{0.52} crypto beta behind cyclical trading fees (\texttt{45.7\% -> 13.3\%}) whose delta-hedged net return, once adjusted for real short-perp carry and rebalancing costs, fell from \texttt{+39.21\%} (\texttt{2024}) to \textbf{\texttt{+0.04\%} (\texttt{0.06} Sharpe) in \texttt{2026}}. By contrast, active on-chain CLOB market-making (\texttt{Hyperliquid HLP}, \texttt{+\$141.89M} net PnL) carries zero spot betas ($p > 0.24$), surged to \textbf{\texttt{+36.52\%} annualized with \texttt{100\%} positive periods during Top-15\% stress crashes}, shares 1-hour price discovery \textasciitilde{}50/50 with \texttt{Binance}, and now surpasses all major CEX orderbooks both at inside touch (\texttt{0.33 bps}) and \texttt{\$500k} sweep execution (\texttt{8.31 bps}).
@@ -220,6 +246,10 @@ DeFi perpetual market-making has bifurcated sharply on risk-adjusted economics. 
 \bibitem{ref3} Lam, T. L. (2026a). Funding-rate dispersion and basis dynamics across centralised and on-chain perpetual futures: Evidence from Solana. \emph{Working Paper}.
 
 \bibitem{ref4} Lam, T. L. (2026b). Who captures the on-chain rent? Fat protocols vs. thin apps across \$3.4 trillion in Solana execution-stack flows. \emph{Working Paper}.
+
+\bibitem{ref5} Lam, T. L. (2026c). The synthetic dollar peg: Perpetual funding carry, collateral-loop unwinds, and flash de-peg contagion in \texttt{Ethena USDe/sUSDe}. \emph{Working Paper} (\texttt{synthetic-dollar-basis}).
+
+\bibitem{ref6} Lam, T. L. (2026d). Multi-LST market microstructure on Solana: Captive distribution premia, cross-DEX Law of One Price, and flash de-peg arbitrage. \emph{Working Paper} (\texttt{solana-multi-lst-microstructure}).
 
 \end{thebibliography}
 

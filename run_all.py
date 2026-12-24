@@ -10,6 +10,7 @@ def main() -> None:
     for s in [
         ROOT / "scripts" / "02_econometrics.py",
         ROOT / "scripts" / "03_make_figures.py",
+        ROOT / "scripts" / "04_oct10_cascade_event_study.py",
     ]:
         subprocess.run([sys.executable, str(s)], check=True)
 

@@ -46,6 +46,14 @@ def test_econometric_invariants():
     assert (t4["slip_500k_bps"].dropna() > 0).all()
 
 
+def test_oct10_systemic_cascade_event_study():
+    t5 = pd.read_csv(ROOT / "data" / "tables" / "table5_oct10_systemic_cascade.csv")
+    hlp = t5[t5["venue_vault"].str.contains("Hyperliquid HLP")].iloc[0]
+    jlp = t5[t5["venue_vault"].str.contains("Jupiter JLP")].iloc[0]
+    assert hlp["crash_day_ret_pct"] > 8.0 and hlp["tvl_change_pct"] > 35.0
+    assert jlp["crash_day_ret_pct"] < -5.0 and jlp["tvl_change_pct"] < -10.0
+
+
 def test_deliverables():
     for f in [
         "fig1_jlp_replication_fee_dilution.png",
@@ -53,6 +61,7 @@ def test_deliverables():
         "fig3_1h_basis_and_funding_dispersion.png",
         "fig4_l2_microstructure_4venues.png",
         "fig5_hlp_crisis_alpha_and_l2_impact.png",
+        "fig6_oct10_cascade_hlp_vs_jlp.png",
     ]:
         p = ROOT / "figures" / f
         assert p.exists() and p.stat().st_size > 40_000
